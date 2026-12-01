@@ -7,7 +7,7 @@
 <section class="relative overflow-hidden border-b-4 border-gold-400 bg-brand-700 text-white">
     @if ($headerImage)
         <img src="{{ Storage::disk('public')->url($headerImage) }}" alt="" aria-hidden="true" class="absolute inset-0 size-full object-cover" data-page-header-image>
-        <div class="absolute inset-0 bg-gradient-to-r from-brand-900/90 via-brand-800/80 to-brand-700/60" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-900/35 via-brand-800/15 to-transparent" aria-hidden="true"></div>
     @endif
     <div class="container-site relative py-10 md:py-14">
         <nav aria-label="Breadcrumb">
