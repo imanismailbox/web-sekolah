@@ -28,7 +28,7 @@ class User extends Authenticatable implements FilamentUser
      *
      * @var list<string>
      */
-    public const PANEL_ROLES = ['super_admin', 'admin', 'editor', 'editor_pkkm'];
+    public const PANEL_ROLES = ['super_admin', 'admin', 'editor', 'editor_pkkm', 'tu', 'kepala_madrasah'];
 
     /**
      * Get the attributes that should be cast.

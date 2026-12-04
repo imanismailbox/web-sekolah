@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Models\Correspondence;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,13 +62,32 @@ class AdminPanelAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_correspondence_permissions_separate_agenda_and_disposition_duties(): void
+    {
+        $letter = Correspondence::factory()->create();
+        $tu = User::factory()->create()->assignRole('tu');
+        $principal = User::factory()->create()->assignRole('kepala_madrasah');
+        $admin = User::factory()->create()->assignRole('admin');
+
+        $this->actingAs($tu)->get('/kelola-portal-madrasah')->assertOk();
+        $this->actingAs($principal)->get('/kelola-portal-madrasah')->assertOk();
+        $this->assertTrue($tu->can('update', $letter));
+        $this->assertTrue($tu->can('followUpDisposition', $letter));
+        $this->assertFalse($tu->can('manageDisposition', $letter));
+        $this->assertTrue($principal->can('view', $letter));
+        $this->assertTrue($principal->can('manageDisposition', $letter));
+        $this->assertFalse($principal->can('update', $letter));
+        $this->assertFalse($principal->can('followUpDisposition', $letter));
+        $this->assertFalse($admin->can('view', $letter));
+    }
+
     /**
      * @param  list<string>  $allowedRoles
      */
     #[DataProvider('adminPages')]
     public function test_page_access_follows_role_permissions(string $url, array $allowedRoles): void
     {
-        foreach (['super_admin', 'admin', 'editor', 'editor_pkkm'] as $role) {
+        foreach (User::PANEL_ROLES as $role) {
             $user = User::factory()->create()->assignRole($role);
             $expectedStatus = $role === 'super_admin' || in_array($role, $allowedRoles, true) ? 200 : 403;
 

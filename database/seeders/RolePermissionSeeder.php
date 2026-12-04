@@ -26,7 +26,13 @@ class RolePermissionSeeder extends Seeder
     /**
      * @var list<string>
      */
-    private const EXCLUDED_FOR_ADMIN = ['Role', 'Activity', 'User'];
+    private const EXCLUDED_FOR_ADMIN = ['Role', 'Activity', 'User', 'Correspondence'];
+
+    /** @var array<string, list<string>> */
+    private const CORRESPONDENCE_ROLE_PERMISSIONS = [
+        'tu' => ['ViewAny', 'View', 'Create', 'Update', 'FollowUpDisposition'],
+        'kepala_madrasah' => ['ViewAny', 'View', 'ManageDisposition'],
+    ];
 
     /**
      * Run the database seeds.
@@ -54,6 +60,15 @@ class RolePermissionSeeder extends Seeder
                     ? ! in_array($subject, self::EXCLUDED_FOR_ADMIN, true)
                     : in_array($subject, $subjects, true);
             });
+
+            Role::findOrCreate($roleName, 'web')->syncPermissions($granted);
+        }
+
+        foreach (self::CORRESPONDENCE_ROLE_PERMISSIONS as $roleName => $abilities) {
+            $granted = array_map(
+                fn (string $ability): Permission => Permission::findOrCreate($ability.':Correspondence', 'web'),
+                $abilities,
+            );
 
             Role::findOrCreate($roleName, 'web')->syncPermissions($granted);
         }
