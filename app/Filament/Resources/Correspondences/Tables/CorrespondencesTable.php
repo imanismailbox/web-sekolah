@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Correspondences\Tables;
 
+use App\Enums\CorrespondenceDirection;
 use App\Enums\DispositionStatus;
 use App\Models\Correspondence;
 use Filament\Actions\EditAction;
@@ -37,14 +38,15 @@ class CorrespondencesTable
             ->filters([
                 SelectFilter::make('disposition_status')
                     ->label('Status disposisi terakhir')
-                    ->options(DispositionStatus::class)
-                    ->query(fn (Builder $query, array $data): Builder => $query->when(
-                        $data['value'] ?? null,
-                        fn (Builder $query, string $status): Builder => $query->whereHas(
-                            'latestDisposition',
-                            fn (Builder $query): Builder => $query->where('status', $status),
-                        ),
-                    )),
+                    ->options(collect(DispositionStatus::cases())
+                        ->mapWithKeys(fn (DispositionStatus $status): array => [$status->value => $status->getLabel()])
+                        ->prepend('Belum didisposisikan', 'unassigned')
+                        ->all())
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        'unassigned' => $query->where('direction', CorrespondenceDirection::Incoming)->whereDoesntHave('dispositions'),
+                        default => $query->whereRelation('latestDisposition', 'status', $data['value']),
+                    }),
                 Filter::make('period')
                     ->label('Periode agenda')
                     ->schema([
