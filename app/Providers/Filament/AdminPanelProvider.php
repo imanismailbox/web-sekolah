@@ -31,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('kelola-portal-madrasah')
             ->login()
+            ->databaseNotifications()
             ->brandName(fn (): string => app(GeneralSettings::class)->site_name)
             ->colors([
                 'primary' => Color::Emerald,

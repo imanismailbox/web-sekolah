@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\CorrespondenceDirection;
 use App\Models\Correspondence;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
@@ -16,6 +17,8 @@ use Throwable;
 
 class SaveCorrespondence
 {
+    public function __construct(private NotifyCorrespondence $notifications) {}
+
     /** @param array<string, mixed> $data Validated Filament form state. */
     public function handle(array $data, ?Correspondence $record = null): Correspondence
     {
@@ -86,6 +89,10 @@ class SaveCorrespondence
                         ->event($record ? 'updated' : 'created')
                         ->withProperties(['changed_fields' => $changedFields])
                         ->log($record ? 'Agenda surat dikoreksi' : 'Surat dicatat');
+                }
+
+                if (! $record && $letter->direction === CorrespondenceDirection::Incoming) {
+                    $this->notifications->incomingRecorded($letter);
                 }
 
                 if ($oldPath && $oldPath !== $letter->attachment_path) {

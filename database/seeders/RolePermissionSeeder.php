@@ -28,10 +28,13 @@ class RolePermissionSeeder extends Seeder
      */
     private const EXCLUDED_FOR_ADMIN = ['Role', 'Activity', 'User', 'Correspondence'];
 
+    private const DISPOSITION_MANAGER_PERMISSIONS = ['ViewAny', 'View', 'ManageDisposition'];
+
     /** @var array<string, list<string>> */
     private const CORRESPONDENCE_ROLE_PERMISSIONS = [
         'tu' => ['ViewAny', 'View', 'Create', 'Update', 'FollowUpDisposition'],
-        'kepala_madrasah' => ['ViewAny', 'View', 'ManageDisposition'],
+        'kepala_madrasah' => self::DISPOSITION_MANAGER_PERMISSIONS,
+        'kepala_tu' => self::DISPOSITION_MANAGER_PERMISSIONS,
     ];
 
     /**

@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class ManageCorrespondenceDisposition
 {
+    public function __construct(private NotifyCorrespondence $notifications) {}
+
     /** @param list<int|string> $staffIds */
     public function assign(Correspondence $letter, array $staffIds, string $instructions, ?string $dueOn): void
     {
@@ -52,6 +54,7 @@ class ManageCorrespondenceDisposition
             ]);
 
             $this->logStatus($disposition);
+            $this->notifications->dispositionAssigned($letter);
         });
     }
 

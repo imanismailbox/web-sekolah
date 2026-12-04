@@ -81,6 +81,26 @@ class AdminPanelAccessTest extends TestCase
         $this->assertFalse($admin->can('view', $letter));
     }
 
+    public function test_head_of_administration_can_manage_dispositions_only_while_the_role_is_assigned(): void
+    {
+        $letter = Correspondence::factory()->create();
+        $headOfAdministration = User::factory()->create()->assignRole('kepala_tu');
+
+        $this->actingAs($headOfAdministration)
+            ->get('/kelola-portal-madrasah/correspondences/'.$letter->getRouteKey())
+            ->assertOk();
+
+        $this->assertTrue($headOfAdministration->can('manageDisposition', $letter));
+        $this->assertFalse($headOfAdministration->can('update', $letter));
+        $this->assertFalse($headOfAdministration->can('followUpDisposition', $letter));
+
+        $headOfAdministration->assignRole('tu');
+        $headOfAdministration->removeRole('kepala_tu');
+
+        $this->assertTrue($headOfAdministration->can('followUpDisposition', $letter));
+        $this->assertFalse($headOfAdministration->can('manageDisposition', $letter));
+    }
+
     /**
      * @param  list<string>  $allowedRoles
      */
