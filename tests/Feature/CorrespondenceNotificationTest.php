@@ -12,11 +12,12 @@ use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceNotificationTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     protected function setUp(): void
     {

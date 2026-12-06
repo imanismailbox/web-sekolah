@@ -30,6 +30,12 @@ class User extends Authenticatable implements FilamentUser
      */
     public const PANEL_ROLES = ['super_admin', 'admin', 'editor', 'editor_pkkm', 'tu', 'kepala_madrasah', 'kepala_tu'];
 
+    /** @var list<string> */
+    public const SISUMAKU_ROLES = ['tu', ...self::SISUMAKU_ISSUER_ROLES];
+
+    /** @var list<string> */
+    public const SISUMAKU_ISSUER_ROLES = ['kepala_madrasah', 'kepala_tu'];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -45,7 +51,11 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole(self::PANEL_ROLES);
+        return match ($panel->getId()) {
+            'admin' => $this->hasAnyRole(self::PANEL_ROLES),
+            'sisumaku' => $this->hasAnyRole(self::SISUMAKU_ROLES),
+            default => false,
+        };
     }
 
     public function getActivitylogOptions(): LogOptions

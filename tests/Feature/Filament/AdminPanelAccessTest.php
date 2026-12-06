@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Resources\Correspondences\Pages\ViewCorrespondence;
+use App\Filament\Widgets\CorrespondenceOverview;
 use App\Models\Correspondence;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -62,6 +65,23 @@ class AdminPanelAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_legacy_correspondence_is_not_available_in_admin(): void
+    {
+        $letter = Correspondence::factory()->create();
+        $this->actingAs(User::factory()->create()->assignRole('tu'));
+
+        $this->get('/kelola-portal-madrasah')->assertOk()
+            ->assertDontSee('Agenda Surat')
+            ->assertDontSeeLivewire(CorrespondenceOverview::class);
+
+        $agenda = '/kelola-portal-madrasah/correspondences';
+        foreach ([$agenda, "$agenda/create", "$agenda/{$letter->id}", "$agenda/{$letter->id}/edit", "/kelola-portal-madrasah/persuratan/{$letter->id}/lampiran"] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+
+        Livewire::test(ViewCorrespondence::class, ['record' => $letter->getRouteKey()])->assertNotFound();
+    }
+
     public function test_correspondence_permissions_separate_agenda_and_disposition_duties(): void
     {
         $letter = Correspondence::factory()->create();
@@ -86,9 +106,7 @@ class AdminPanelAccessTest extends TestCase
         $letter = Correspondence::factory()->create();
         $headOfAdministration = User::factory()->create()->assignRole('kepala_tu');
 
-        $this->actingAs($headOfAdministration)
-            ->get('/kelola-portal-madrasah/correspondences/'.$letter->getRouteKey())
-            ->assertOk();
+        $this->assertTrue($headOfAdministration->can('view', $letter));
 
         $this->assertTrue($headOfAdministration->can('manageDisposition', $letter));
         $this->assertFalse($headOfAdministration->can('update', $letter));

@@ -16,8 +16,10 @@ Route::post('/aduan', [ComplaintController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('complaints.store');
 
-Route::get('/kelola-portal-madrasah/persuratan/{correspondence}/lampiran', DownloadCorrespondenceAttachmentController::class)
-    ->name('correspondences.attachment');
+if (config('app.legacy_correspondence_enabled')) {
+    Route::get('/kelola-portal-madrasah/persuratan/{correspondence}/lampiran', DownloadCorrespondenceAttachmentController::class)
+        ->name('correspondences.attachment');
+}
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

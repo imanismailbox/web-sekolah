@@ -15,11 +15,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceDispositionTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     private User $principal;
 

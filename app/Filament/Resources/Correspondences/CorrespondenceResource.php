@@ -15,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class CorrespondenceResource extends Resource
@@ -30,6 +32,20 @@ class CorrespondenceResource extends Resource
     protected static ?string $pluralModelLabel = 'Agenda Surat';
 
     protected static ?string $recordTitleAttribute = 'subject';
+
+    public static function isDiscovered(): bool
+    {
+        return config('app.legacy_correspondence_enabled');
+    }
+
+    public static function getAuthorizationResponse(string|UnitEnum $action, ?Model $record = null): Response
+    {
+        if (! static::isDiscovered()) {
+            return Response::denyAsNotFound();
+        }
+
+        return parent::getAuthorizationResponse($action, $record);
+    }
 
     public static function form(Schema $schema): Schema
     {

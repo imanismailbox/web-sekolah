@@ -17,6 +17,11 @@ class CorrespondenceOverview extends StatsOverviewWidget
 
     protected ?string $pollingInterval = null;
 
+    public static function isDiscovered(): bool
+    {
+        return CorrespondenceResource::isDiscovered();
+    }
+
     public static function canView(): bool
     {
         $user = Filament::auth()->user();

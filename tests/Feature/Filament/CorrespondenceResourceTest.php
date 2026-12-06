@@ -14,11 +14,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceResourceTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     protected function setUp(): void
     {

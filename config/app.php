@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'legacy_correspondence_enabled' => (bool) env('LEGACY_CORRESPONDENCE_ENABLED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

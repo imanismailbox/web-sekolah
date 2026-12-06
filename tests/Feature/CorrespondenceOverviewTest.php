@@ -12,11 +12,12 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceOverviewTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     protected function setUp(): void
     {

@@ -7,11 +7,12 @@ use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceAttachmentTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     public function test_only_authorized_staff_can_download_the_record_attachment(): void
     {

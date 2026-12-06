@@ -13,11 +13,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use League\Csv\Reader;
 use Livewire\Livewire;
+use Tests\EnablesLegacyCorrespondence;
 use Tests\TestCase;
 
 class CorrespondenceExporterTest extends TestCase
 {
-    use RefreshDatabase;
+    use EnablesLegacyCorrespondence, RefreshDatabase;
 
     public function test_csv_uses_the_filtered_query_and_contains_only_safe_agenda_fields(): void
     {
