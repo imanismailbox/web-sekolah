@@ -3,8 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Sisumaku\Pages\Dashboard;
+use App\Http\Middleware\AuthenticateSisumaku;
 use Filament\Enums\ThemeMode;
-use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -50,7 +50,7 @@ class SisumakuPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                AuthenticateSisumaku::class,
             ], isPersistent: true);
     }
 }

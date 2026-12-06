@@ -39,7 +39,7 @@ class SisumakuPanelAccessTest extends TestCase
         if ($allowed) {
             $response->assertOk()->assertSee('Sisumaku');
         } else {
-            $response->assertForbidden();
+            $response->assertForbidden()->assertSee('Silakan logout dulu');
         }
     }
 
