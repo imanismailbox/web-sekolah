@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
@@ -26,16 +27,7 @@ class RolePermissionSeeder extends Seeder
     /**
      * @var list<string>
      */
-    private const EXCLUDED_FOR_ADMIN = ['Role', 'Activity', 'User', 'Correspondence'];
-
-    private const DISPOSITION_MANAGER_PERMISSIONS = ['ViewAny', 'View', 'ManageDisposition'];
-
-    /** @var array<string, list<string>> */
-    private const CORRESPONDENCE_ROLE_PERMISSIONS = [
-        'tu' => ['ViewAny', 'View', 'Create', 'Update', 'FollowUpDisposition'],
-        'kepala_madrasah' => self::DISPOSITION_MANAGER_PERMISSIONS,
-        'kepala_tu' => self::DISPOSITION_MANAGER_PERMISSIONS,
-    ];
+    private const EXCLUDED_FOR_ADMIN = ['Role', 'Activity', 'User'];
 
     /**
      * Run the database seeds.
@@ -67,13 +59,8 @@ class RolePermissionSeeder extends Seeder
             Role::findOrCreate($roleName, 'web')->syncPermissions($granted);
         }
 
-        foreach (self::CORRESPONDENCE_ROLE_PERMISSIONS as $roleName => $abilities) {
-            $granted = array_map(
-                fn (string $ability): Permission => Permission::findOrCreate($ability.':Correspondence', 'web'),
-                $abilities,
-            );
-
-            Role::findOrCreate($roleName, 'web')->syncPermissions($granted);
+        foreach (User::SISUMAKU_ROLES as $roleName) {
+            Role::findOrCreate($roleName, 'web');
         }
     }
 }

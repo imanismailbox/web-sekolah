@@ -2,13 +2,9 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\Correspondences\Pages\ViewCorrespondence;
-use App\Filament\Widgets\CorrespondenceOverview;
-use App\Models\Correspondence;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -67,56 +63,14 @@ class AdminPanelAccessTest extends TestCase
 
     public function test_legacy_correspondence_is_not_available_in_admin(): void
     {
-        $letter = Correspondence::factory()->create();
         $this->actingAs(User::factory()->create()->assignRole('tu'));
 
-        $this->get('/kelola-portal-madrasah')->assertOk()
-            ->assertDontSee('Agenda Surat')
-            ->assertDontSeeLivewire(CorrespondenceOverview::class);
+        $this->get('/kelola-portal-madrasah')->assertOk()->assertDontSee('Agenda Surat');
 
         $agenda = '/kelola-portal-madrasah/correspondences';
-        foreach ([$agenda, "$agenda/create", "$agenda/{$letter->id}", "$agenda/{$letter->id}/edit", "/kelola-portal-madrasah/persuratan/{$letter->id}/lampiran"] as $url) {
+        foreach ([$agenda, "$agenda/create", "$agenda/1", "$agenda/1/edit", '/kelola-portal-madrasah/persuratan/1/lampiran'] as $url) {
             $this->get($url)->assertNotFound();
         }
-
-        Livewire::test(ViewCorrespondence::class, ['record' => $letter->getRouteKey()])->assertNotFound();
-    }
-
-    public function test_correspondence_permissions_separate_agenda_and_disposition_duties(): void
-    {
-        $letter = Correspondence::factory()->create();
-        $tu = User::factory()->create()->assignRole('tu');
-        $principal = User::factory()->create()->assignRole('kepala_madrasah');
-        $admin = User::factory()->create()->assignRole('admin');
-
-        $this->actingAs($tu)->get('/kelola-portal-madrasah')->assertOk();
-        $this->actingAs($principal)->get('/kelola-portal-madrasah')->assertOk();
-        $this->assertTrue($tu->can('update', $letter));
-        $this->assertTrue($tu->can('followUpDisposition', $letter));
-        $this->assertFalse($tu->can('manageDisposition', $letter));
-        $this->assertTrue($principal->can('view', $letter));
-        $this->assertTrue($principal->can('manageDisposition', $letter));
-        $this->assertFalse($principal->can('update', $letter));
-        $this->assertFalse($principal->can('followUpDisposition', $letter));
-        $this->assertFalse($admin->can('view', $letter));
-    }
-
-    public function test_head_of_administration_can_manage_dispositions_only_while_the_role_is_assigned(): void
-    {
-        $letter = Correspondence::factory()->create();
-        $headOfAdministration = User::factory()->create()->assignRole('kepala_tu');
-
-        $this->assertTrue($headOfAdministration->can('view', $letter));
-
-        $this->assertTrue($headOfAdministration->can('manageDisposition', $letter));
-        $this->assertFalse($headOfAdministration->can('update', $letter));
-        $this->assertFalse($headOfAdministration->can('followUpDisposition', $letter));
-
-        $headOfAdministration->assignRole('tu');
-        $headOfAdministration->removeRole('kepala_tu');
-
-        $this->assertTrue($headOfAdministration->can('followUpDisposition', $letter));
-        $this->assertFalse($headOfAdministration->can('manageDisposition', $letter));
     }
 
     /**

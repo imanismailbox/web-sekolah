@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\ComplaintController;
-use App\Http\Controllers\DownloadCorrespondenceAttachmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PkkmController;
@@ -15,11 +14,6 @@ use Illuminate\Support\Facades\Route;
 Route::post('/aduan', [ComplaintController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('complaints.store');
-
-if (config('app.legacy_correspondence_enabled')) {
-    Route::get('/kelola-portal-madrasah/persuratan/{correspondence}/lampiran', DownloadCorrespondenceAttachmentController::class)
-        ->name('correspondences.attachment');
-}
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

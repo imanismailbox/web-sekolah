@@ -40,7 +40,6 @@ class AdminPanelProvider extends PanelProvider
                 'Beranda',
                 'Konten',
                 'Data Madrasah',
-                'Persuratan',
                 'PKKM',
                 'Tampilan',
                 'Sistem',
