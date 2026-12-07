@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\ManageSisumakuDisposition;
 use App\Enums\SisumakuIncomingLetterStatus as Status;
+use App\Filament\Sisumaku\Resources\SisumakuDispositions\Pages\ListSisumakuDispositions;
 use App\Filament\Sisumaku\Resources\SisumakuDispositions\Pages\ViewSisumakuDisposition;
 use App\Filament\Sisumaku\Resources\SisumakuIncomingLetters\Pages\ViewSisumakuIncomingLetter;
 use App\Models\Disposition;
@@ -143,6 +144,45 @@ class SisumakuDispositionTest extends TestCase
 
         $this->assertSame(Status::Recorded, $letter->refresh()->status);
         $this->assertSame(0, $issuer->notifications()->count());
+    }
+
+    public function test_disposition_table_and_detail_display_indonesian_eyd_dates_and_times(): void
+    {
+        app()->setLocale('en');
+        $tu = $this->userWithRoles('tu');
+        $issuer = $this->userWithRoles('kepala_madrasah');
+        $letter = IncomingLetter::factory()->for($tu, 'recorder')->create([
+            'received_on' => '2026-12-07',
+            'letter_on' => '2026-12-05',
+            'status' => Status::AwaitingDisposition,
+        ]);
+
+        $this->travelTo('2026-12-07 10:54:17');
+        $disposition = app(ManageSisumakuDisposition::class)->issue($letter, $issuer, $this->issuanceData());
+
+        $this->travelTo('2026-12-08 14:05:30');
+        app(ManageSisumakuDisposition::class)->complete($disposition, $tu, [
+            'follow_up' => 'Selesai ditindaklanjuti.',
+            'completed_on' => '2026-12-08',
+            'return_to' => 'TU',
+            'returned_on' => '2026-12-09',
+        ]);
+
+        $this->actingAs($tu);
+        Livewire::test(ListSisumakuDispositions::class)
+            ->assertSee('7 Desember 2026 10.54')
+            ->assertDontSee('07 Desember 2026')
+            ->assertDontSee('7 Desember 2026 10:54');
+        $this->get('/sisumaku/disposisi/'.$disposition->getKey())
+            ->assertOk()
+            ->assertSee('5 Desember 2026')
+            ->assertSee('7 Desember 2026')
+            ->assertSee('7 Desember 2026 10.54')
+            ->assertSee('8 Desember 2026')
+            ->assertSee('9 Desember 2026')
+            ->assertSee('8 Desember 2026 14.05')
+            ->assertDontSee('05 Desember 2026')
+            ->assertDontSee('07 Desember 2026');
     }
 
     private function userWithRoles(string ...$names): User

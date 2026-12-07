@@ -45,14 +45,17 @@ class SisumakuPanelAccessTest extends TestCase
 
     public function test_panel_does_not_expose_admin_resources(): void
     {
+        app()->setLocale('en');
         $this->seed(RolePermissionSeeder::class);
-        $user = User::factory()->create()->assignRole(['tu', 'super_admin']);
+        $user = User::factory()->create(['created_at' => '2026-12-07 10:54:17'])->assignRole(['tu', 'super_admin']);
 
         $this->actingAs($user)->get('/sisumaku')->assertOk()
             ->assertDontSee('/sisumaku/users', false)
             ->assertDontSee('/sisumaku/shield/roles', false);
         $this->get('/sisumaku/users')->assertNotFound();
         $this->get('/sisumaku/correspondences')->assertNotFound();
-        $this->get('/kelola-portal-madrasah/users')->assertOk();
+        $this->get('/kelola-portal-madrasah/users')->assertOk()
+            ->assertSee('07 Dec 2026')
+            ->assertDontSee('7 Desember 2026');
     }
 }

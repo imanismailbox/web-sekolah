@@ -9,6 +9,7 @@ use App\Filament\Sisumaku\Resources\SisumakuIncomingLetters\Pages\ListSisumakuIn
 use App\Filament\Sisumaku\Resources\SisumakuIncomingLetters\Pages\ViewSisumakuIncomingLetter;
 use App\Filament\Sisumaku\Resources\SisumakuOutgoingLetters\Pages\CreateSisumakuOutgoingLetter;
 use App\Filament\Sisumaku\Resources\SisumakuOutgoingLetters\Pages\EditSisumakuOutgoingLetter;
+use App\Filament\Sisumaku\Resources\SisumakuOutgoingLetters\Pages\ListSisumakuOutgoingLetters;
 use App\Models\IncomingLetter;
 use App\Models\OutgoingLetter;
 use App\Models\User;
@@ -156,6 +157,38 @@ class SisumakuArchiveTest extends TestCase
         }
 
         $this->assertSame(['6', '7'], $numbers);
+    }
+
+    public function test_archive_tables_and_details_display_indonesian_eyd_dates(): void
+    {
+        app()->setLocale('en');
+        $this->signInAs('tu');
+        $incoming = IncomingLetter::factory()->create([
+            'received_on' => '2026-12-07',
+            'letter_on' => '2026-02-03',
+        ]);
+        $outgoing = OutgoingLetter::factory()->create([
+            'letter_on' => '2026-12-07',
+        ]);
+
+        Livewire::test(ListSisumakuIncomingLetters::class)
+            ->assertSee('7 Desember 2026')
+            ->assertDontSee('07 Desember 2026')
+            ->assertDontSee('Dec 7, 2026');
+        $this->get('/sisumaku/surat-masuk/'.$incoming->getKey())
+            ->assertOk()
+            ->assertSee('7 Desember 2026')
+            ->assertSee('3 Februari 2026')
+            ->assertDontSee('07 Desember 2026')
+            ->assertDontSee('03 Februari 2026');
+
+        Livewire::test(ListSisumakuOutgoingLetters::class)
+            ->assertSee('7 Desember 2026')
+            ->assertDontSee('07 Desember 2026');
+        $this->get('/sisumaku/surat-keluar/'.$outgoing->getKey())
+            ->assertOk()
+            ->assertSee('7 Desember 2026')
+            ->assertDontSee('07 Desember 2026');
     }
 
     private function signInAs(string $role): User
