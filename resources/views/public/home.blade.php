@@ -337,4 +337,29 @@
             </div>
         </section>
     @endif
+
+    {{-- Popup beranda --}}
+    @if ($settings->home_popup_enabled && $settings->home_popup_image)
+        <dialog
+            class="m-auto max-h-[92dvh] max-w-[min(96vw,38rem)] overflow-visible bg-transparent p-4 backdrop:bg-brand-950/75 backdrop:backdrop-blur-xs"
+            data-home-popup
+            aria-label="Pengumuman"
+        >
+            <div class="relative">
+                <button
+                    type="button"
+                    class="absolute -right-3 -top-3 z-10 grid size-10 place-items-center rounded-full bg-brand-950/90 text-white shadow-lg ring-2 ring-white/80 transition-colors hover:bg-brand-800"
+                    data-home-popup-close
+                >
+                    <x-site-icon name="x" class="size-5" />
+                    <span class="sr-only">Tutup popup</span>
+                </button>
+                <img
+                    src="{{ Storage::disk('public')->url($settings->home_popup_image) }}"
+                    alt="Pengumuman {{ $settings->site_name }}"
+                    class="block max-h-[82dvh] w-auto max-w-full rounded-2xl bg-white object-contain shadow-2xl"
+                >
+            </div>
+        </dialog>
+    @endif
 </x-public-layout>

@@ -306,4 +306,41 @@ class PublicPagesTest extends TestCase
             ->assertSee(route('pages.show', 'profil-sitemap'), false)
             ->assertDontSee('berita-draf');
     }
+
+    public function test_home_shows_popup_only_when_enabled_with_image_and_not_on_other_pages(): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->home_popup_enabled = true;
+        $settings->home_popup_image = 'settings/popup-ppdb.jpg';
+        $settings->save();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-home-popup', false)
+            ->assertSee(Storage::disk('public')->url('settings/popup-ppdb.jpg'), false);
+
+        $this->get(route('posts.index'))
+            ->assertOk()
+            ->assertDontSee('data-home-popup', false);
+    }
+
+    public function test_home_hides_popup_when_disabled_or_missing_image(): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->home_popup_enabled = false;
+        $settings->home_popup_image = 'settings/popup-ppdb.jpg';
+        $settings->save();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('data-home-popup', false);
+
+        $settings->home_popup_enabled = true;
+        $settings->home_popup_image = null;
+        $settings->save();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('data-home-popup', false);
+    }
 }

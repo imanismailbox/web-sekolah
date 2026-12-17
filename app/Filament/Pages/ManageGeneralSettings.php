@@ -128,6 +128,20 @@ class ManageGeneralSettings extends SettingsPage
                                     ->directory('settings')
                                     ->helperText('Maksimal 20 MB. Musik akan diulang (loop) selama halaman terbuka.'),
                             ]),
+                        Tab::make('Popup Beranda')
+                            ->icon(Heroicon::OutlinedPhoto)
+                            ->schema([
+                                Toggle::make('home_popup_enabled')
+                                    ->label('Tampilkan popup di halaman beranda')
+                                    ->helperText('Popup akan tampil setiap kali pengunjung membuka halaman beranda selama gambar popup tersedia.'),
+                                FileUpload::make('home_popup_image')
+                                    ->label('Gambar Popup')
+                                    ->image()
+                                    ->maxSize(4096)
+                                    ->disk('public')
+                                    ->directory('settings')
+                                    ->helperText('Format JPG, PNG, atau WebP (maksimal 4 MB).'),
+                            ]),
                     ]),
             ]);
     }

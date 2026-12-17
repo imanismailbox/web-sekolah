@@ -343,8 +343,31 @@ function initPriorityNav() {
     update();
 }
 
+/**
+ * Popup pengumuman beranda memakai <dialog> native.
+ */
+function initHomePopup() {
+    const dialog = document.querySelector('[data-home-popup]');
+
+    if (!dialog) {
+        return;
+    }
+
+    dialog.querySelector('[data-home-popup-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+}
+
 initMobileMenu();
 initPriorityNav();
 initSliders();
 initLightbox();
 initPdfViewer();
+initHomePopup();

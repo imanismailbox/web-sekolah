@@ -46,6 +46,10 @@ class GeneralSettings extends Settings
 
     public bool $background_music_enabled;
 
+    public bool $home_popup_enabled;
+
+    public ?string $home_popup_image;
+
     public static function group(): string
     {
         return 'general';
