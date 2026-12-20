@@ -1,5 +1,5 @@
 @php
-    $videoCount = $album->photos->filter->isVideo()->count();
+    $videoCount = $album->photos->filter(fn ($photo): bool => $photo->isVideo() || $photo->isYoutube())->count();
     $photoCount = $album->photos->count() - $videoCount;
     $mediaCounts = array_filter([
         $photoCount > 0 ? $photoCount.' foto' : null,
@@ -26,12 +26,22 @@
             <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
                 @foreach ($album->photos as $photo)
                     @php
-                        $mediaUrl = Storage::disk('public')->url($photo->image);
+                        $mediaUrl = $photo->isYoutube() ? $photo->youtube_url : Storage::disk('public')->url($photo->image);
                         $isVideo = $photo->isVideo();
                     @endphp
                     <li>
                         <figure class="relative">
-                            @if ($isVideo)
+                            @if ($photo->isYoutube())
+                                <a href="{{ $mediaUrl }}" class="group relative block overflow-hidden rounded-xl bg-brand-950" data-lightbox-item data-media-type="youtube" data-youtube-id="{{ $photo->youtubeVideoId() }}" data-caption="{{ $photo->caption }}" aria-label="{{ $photo->caption ?? 'Video YouTube '.$loop->iteration.' '.$album->title }}">
+                                    <img src="https://img.youtube.com/vi/{{ $photo->youtubeVideoId() }}/hqdefault.jpg" alt="" loading="lazy" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:opacity-90">
+                                    <span class="pointer-events-none absolute inset-0 grid place-items-center bg-brand-950/20">
+                                        <span class="grid size-12 place-items-center rounded-full bg-brand-950/80 text-white shadow-lg ring-1 ring-white/25 transition duration-300 group-hover:scale-110 group-hover:bg-brand-900">
+                                            <x-site-icon name="play" class="size-5 translate-x-0.5 fill-current" />
+                                        </span>
+                                    </span>
+                                    <span class="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-brand-950/80 px-2 py-0.5 text-[11px] font-medium text-white">YouTube</span>
+                                </a>
+                            @elseif ($isVideo)
                                 <a href="{{ $mediaUrl }}" class="group relative block overflow-hidden rounded-xl bg-brand-950" data-lightbox-item data-media-type="video" data-caption="{{ $photo->caption }}" aria-label="{{ $photo->caption ?? 'Video '.$loop->iteration.' '.$album->title }}">
                                     <video src="{{ $mediaUrl }}#t=0.1" muted playsinline preload="metadata" class="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:opacity-90"></video>
                                     <span class="pointer-events-none absolute inset-0 grid place-items-center bg-brand-950/20">
@@ -63,6 +73,7 @@
                     <div class="relative flex min-h-0 flex-1 items-center justify-center px-4">
                         <img alt="" class="max-h-full max-w-full rounded-lg object-contain" data-lightbox-image>
                         <video controls playsinline class="hidden max-h-full max-w-full rounded-lg bg-black" data-lightbox-video></video>
+                        <iframe class="hidden aspect-video w-full max-w-5xl rounded-lg bg-black" title="Video YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen data-lightbox-youtube></iframe>
                         <button type="button" class="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:left-6" data-lightbox-prev><x-site-icon name="chevron-left" /><span class="sr-only">Media sebelumnya</span></button>
                         <button type="button" class="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:right-6" data-lightbox-next><x-site-icon name="chevron-right" /><span class="sr-only">Media berikutnya</span></button>
                     </div>

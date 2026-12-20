@@ -67,6 +67,37 @@ class AlbumResourceTest extends TestCase
         Storage::disk('public')->assertExists($media[1]->image);
     }
 
+    public function test_editor_can_add_youtube_link_to_album(): void
+    {
+        $album = Album::factory()->create();
+
+        Livewire::test(PhotosRelationManager::class, ['ownerRecord' => $album, 'pageClass' => EditAlbum::class])
+            ->callTableAction('addYoutubeLink', data: [
+                'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+                'caption' => 'Sambutan kepala madrasah',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $media = $album->photos()->sole();
+        $this->assertTrue($media->isYoutube());
+        $this->assertFalse($media->isVideo());
+        $this->assertNull($media->image);
+        $this->assertSame('dQw4w9WgXcQ', $media->youtubeVideoId());
+    }
+
+    public function test_youtube_link_rejects_non_video_urls(): void
+    {
+        $album = Album::factory()->create();
+
+        Livewire::test(PhotosRelationManager::class, ['ownerRecord' => $album, 'pageClass' => EditAlbum::class])
+            ->callTableAction('addYoutubeLink', data: [
+                'youtube_url' => 'https://www.youtube.com/playlist?list=PL123',
+            ])
+            ->assertHasTableActionErrors(['youtube_url']);
+
+        $this->assertCount(0, $album->photos);
+    }
+
     public function test_bulk_upload_rejects_unsupported_file_types(): void
     {
         Storage::fake('public');

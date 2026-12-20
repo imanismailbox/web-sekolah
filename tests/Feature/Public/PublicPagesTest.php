@@ -123,6 +123,20 @@ class PublicPagesTest extends TestCase
         $this->get(route('albums.show', 'album-tersembunyi'))->assertNotFound();
     }
 
+    public function test_album_detail_renders_youtube_entries_as_embed_lightbox_items(): void
+    {
+        $album = Album::factory()->create(['slug' => 'album-youtube']);
+        AlbumPhoto::factory()->youtube()->create(['album_id' => $album->id, 'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+
+        $this->get(route('albums.show', 'album-youtube'))
+            ->assertOk()
+            ->assertSee('1 video')
+            ->assertSee('data-media-type="youtube"', false)
+            ->assertSee('data-youtube-id="dQw4w9WgXcQ"', false)
+            ->assertSee('img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg', false)
+            ->assertSee('data-lightbox-youtube', false);
+    }
+
     public function test_staff_page_shows_only_active_people_grouped_by_type(): void
     {
         Staff::factory()->create(['name' => 'Siti Guru', 'type' => StaffType::Teacher, 'position' => 'Guru Kelas']);

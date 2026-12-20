@@ -26,6 +26,14 @@ class AlbumPhotoFactory extends Factory
         ];
     }
 
+    public function youtube(): static
+    {
+        return $this->state(fn (): array => [
+            'image' => null,
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        ]);
+    }
+
     public function video(): static
     {
         return $this->state(fn (): array => [

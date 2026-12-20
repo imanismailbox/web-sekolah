@@ -60,13 +60,54 @@ class PhotosRelationManager extends RelationManager
                 TextColumn::make('media_type')
                     ->label('Jenis')
                     ->badge()
-                    ->state(fn (AlbumPhoto $record): string => $record->isVideo() ? 'Video' : 'Foto')
-                    ->color(fn (string $state): string => $state === 'Video' ? 'info' : 'gray'),
+                    ->state(fn (AlbumPhoto $record): string => match (true) {
+                        $record->isYoutube() => 'YouTube',
+                        $record->isVideo() => 'Video',
+                        default => 'Foto',
+                    })
+                    ->color(fn (string $state): string => $state === 'Foto' ? 'gray' : 'info'),
                 TextColumn::make('caption')
                     ->label('Keterangan')
                     ->placeholder('-'),
             ])
             ->headerActions([
+                Action::make('addYoutubeLink')
+                    ->label('Tambah Link YouTube')
+                    ->icon(Heroicon::OutlinedPlayCircle)
+                    ->schema([
+                        TextInput::make('youtube_url')
+                            ->label('Link YouTube')
+                            ->required()
+                            ->url()
+                            ->maxLength(255)
+                            ->placeholder('https://www.youtube.com/watch?v=...')
+                            ->helperText('Video publik dari youtube.com atau youtu.be. Playlist tidak didukung.')
+                            ->rule(function (): \Closure {
+                                return function (string $attribute, mixed $value, \Closure $fail): void {
+                                    if (! AlbumPhoto::parseYoutubeVideoId((string) $value)) {
+                                        $fail('Link harus berupa video YouTube yang valid.');
+                                    }
+                                };
+                            }),
+                        TextInput::make('caption')
+                            ->label('Keterangan')
+                            ->maxLength(255),
+                    ])
+                    ->action(function (array $data): void {
+                        /** @var Album $album */
+                        $album = $this->getOwnerRecord();
+
+                        $album->photos()->create([
+                            'youtube_url' => $data['youtube_url'],
+                            'caption' => $data['caption'] ?? null,
+                            'sort' => (int) $album->photos()->max('sort') + 1,
+                        ]);
+
+                        Notification::make()
+                            ->title('Link YouTube berhasil ditambahkan')
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('uploadPhotos')
                     ->label('Unggah Foto / Video')
                     ->icon(Heroicon::OutlinedArrowUpTray)

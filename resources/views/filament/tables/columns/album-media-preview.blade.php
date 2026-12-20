@@ -5,7 +5,11 @@
     $url = $state ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null;
 @endphp
 
-@if ($url)
+@if ($record->isYoutube())
+    <div class="relative h-20 w-28 overflow-hidden rounded-lg bg-gray-900">
+        <img src="https://img.youtube.com/vi/{{ $record->youtubeVideoId() }}/hqdefault.jpg" alt="{{ $record->caption ?? '' }}" class="h-full w-full object-cover" />
+    </div>
+@elseif ($url)
     @if ($record->isVideo())
         <div class="relative h-20 w-28 overflow-hidden rounded-lg bg-gray-900">
             <video src="{{ $url }}#t=0.1" muted playsinline preload="metadata" class="h-full w-full object-cover"></video>

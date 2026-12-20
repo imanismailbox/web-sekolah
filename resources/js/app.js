@@ -124,6 +124,7 @@ function initLightbox() {
 
     const image = dialog.querySelector('[data-lightbox-image]');
     const video = dialog.querySelector('[data-lightbox-video]');
+    const youtube = dialog.querySelector('[data-lightbox-youtube]');
     const caption = dialog.querySelector('[data-lightbox-caption]');
     const counter = dialog.querySelector('[data-lightbox-counter]');
     let current = 0;
@@ -137,20 +138,34 @@ function initLightbox() {
         video.load();
     };
 
+    const stopYoutube = () => {
+        youtube?.removeAttribute('src');
+        youtube?.classList.add('hidden');
+    };
+
     const show = (index) => {
         current = (index + triggers.length) % triggers.length;
         const trigger = triggers[current];
         const href = trigger.getAttribute('href');
         const isVideo = trigger.dataset.mediaType === 'video';
+        const isYoutube = trigger.dataset.mediaType === 'youtube';
 
-        if (isVideo && video) {
+        if (isYoutube && youtube) {
             image.classList.add('hidden');
+            video?.classList.add('hidden');
+            stopVideo();
+            youtube.classList.remove('hidden');
+            youtube.src = `https://www.youtube-nocookie.com/embed/${trigger.dataset.youtubeId}?autoplay=1&rel=0`;
+        } else if (isVideo && video) {
+            image.classList.add('hidden');
+            stopYoutube();
             video.classList.remove('hidden');
             video.src = href;
             video.load();
             video.play().catch(() => {});
         } else {
             stopVideo();
+            stopYoutube();
             video?.classList.add('hidden');
             image.classList.remove('hidden');
             image.src = href;
@@ -172,7 +187,10 @@ function initLightbox() {
     dialog.querySelector('[data-lightbox-prev]').addEventListener('click', () => show(current - 1));
     dialog.querySelector('[data-lightbox-next]').addEventListener('click', () => show(current + 1));
     dialog.querySelector('[data-lightbox-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', stopVideo);
+    dialog.addEventListener('close', () => {
+        stopVideo();
+        stopYoutube();
+    });
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) {
             dialog.close();
